@@ -349,7 +349,6 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                     <configuration>
-                        <testFailureIgnore>false</testFailureIgnore>
                         <forkCount>1C</forkCount>
                         <reuseForks>true</reuseForks>
                         <skip>${tests.skip}</skip>
