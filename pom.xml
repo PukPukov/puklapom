@@ -9,6 +9,33 @@
     <packaging>pom</packaging>
     <version>${revision}</version>
 
+    <name>puklapom</name>
+    <description>Opinionated parent POM for ru.pukpukov Java projects.</description>
+    <url>https://github.com/PukPukov/puklapom</url>
+
+    <licenses>
+        <license>
+            <name>Eclipse Public License 2.0</name>
+            <url>https://www.eclipse.org/org/documents/epl-2.0/EPL-2.0.txt</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>PukPukov</id>
+            <name>PukPukov</name>
+            <email>kvasov.les@gmail.com</email>
+            <url>https://github.com/PukPukov</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <url>https://github.com/PukPukov/puklapom</url>
+        <connection>scm:git:https://github.com/PukPukov/puklapom.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/PukPukov/puklapom.git</developerConnection>
+    </scm>
+
     <properties>
         <!-- CLI Args -->
         <release>true</release>
@@ -661,6 +688,107 @@
                 <useTakariLifecycle>false</useTakariLifecycle>
                 <jarLifecycleType>jar</jarLifecycleType>
             </properties>
+        </profile>
+        <profile>
+            <id>central</id>
+            <properties>
+                <central.flattenMode>resolveCiFriendliesOnly</central.flattenMode>
+                <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
+                <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+                <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+                <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+            </properties>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <plugin>
+                            <groupId>org.apache.maven.plugins</groupId>
+                            <artifactId>maven-source-plugin</artifactId>
+                            <version>${maven-source-plugin.version}</version>
+                            <executions>
+                                <execution>
+                                    <id>attach-sources</id>
+                                    <phase>none</phase>
+                                </execution>
+                                <execution>
+                                    <id>central-attach-sources</id>
+                                    <phase>package</phase>
+                                    <goals>
+                                        <goal>jar-no-fork</goal>
+                                    </goals>
+                                </execution>
+                            </executions>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>flatten-maven-plugin</artifactId>
+                        <configuration>
+                            <flattenMode>${central.flattenMode}</flattenMode>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>io.takari.maven.plugins</groupId>
+                        <artifactId>takari-lifecycle-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>default-deploy</id>
+                                <phase>none</phase>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <version>${maven-javadoc-plugin.version}</version>
+                        <configuration>
+                            <doclint>none</doclint>
+                            <quiet>true</quiet>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>${maven-gpg-plugin.version}</version>
+                        <configuration>
+                            <gpgArguments>
+                                <arg>--pinentry-mode</arg>
+                                <arg>loopback</arg>
+                            </gpgArguments>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>${central-publishing-maven-plugin.version}</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 
