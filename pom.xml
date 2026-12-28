@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>ru.pukpukov</groupId>
@@ -11,7 +12,7 @@
 
     <name>puklapom</name>
     <description>Opinionated parent POM for ru.pukpukov Java projects.</description>
-    <url>https://github.com/PukPukov/puklapom</url>
+    <url>https://github.com/${github.owner}/${github.repo}</url>
 
     <licenses>
         <license>
@@ -30,10 +31,12 @@
         </developer>
     </developers>
 
-    <scm>
-        <url>https://github.com/PukPukov/puklapom</url>
-        <connection>scm:git:https://github.com/PukPukov/puklapom.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/PukPukov/puklapom.git</developerConnection>
+    <scm child.scm.connection.inherit.append.path="false"
+         child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
+        <url>https://github.com/${github.owner}/${github.repo}</url>
+        <connection>scm:git:https://github.com/${github.owner}/${github.repo}.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/${github.owner}/${github.repo}.git</developerConnection>
     </scm>
 
     <properties>
@@ -43,6 +46,8 @@
         <java.version>25</java.version>
         <qualifiers.raw>null</qualifiers.raw>
         <main>ru.pukpukov.Main</main>
+        <github.owner>PukPukov</github.owner>
+        <github.repo>${project.artifactId}</github.repo>
 
         <!-- Dependencies versions -->
         <!-- Dependencies versions.Plugins -->
@@ -53,7 +58,8 @@
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <maven-antrun-plugin.version>3.2.0</maven-antrun-plugin.version>
         <maven-shade-plugin.version>3.6.2</maven-shade-plugin.version>
-        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
+        <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
         <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
         <flatten-maven-plugin.version>1.10.1</flatten-maven-plugin.version>
         <license-maven-plugin.version>2.10.1</license-maven-plugin.version>
@@ -62,6 +68,11 @@
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
         <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+
+        <!-- Dependencies versions.Plugins.Publishing -->
+        <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
 
         <!-- Dependencies versions.Maven dependencies.Verification -->
         <checker-framework.version>4.5.0</checker-framework.version>
@@ -95,6 +106,12 @@
         <useDefaultLifecycle>true</useDefaultLifecycle>
         <useTakariLifecycle>false</useTakariLifecycle>
         <jarLifecycleType>null</jarLifecycleType>
+
+        <!-- Internal.Publishing -->
+        <central.skip>false</central.skip>
+        <central.flattenMode>resolveCiFriendliesOnly</central.flattenMode>
+        <central.autoPublish>true</central.autoPublish>
+        <central.waitUntil>published</central.waitUntil>
         
         <!-- Boilerplate -->
         <encoding>UTF-8</encoding>
@@ -234,6 +251,11 @@
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven-jar-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-resources-plugin</artifactId>
                     <version>${maven-resources-plugin.version}</version>
                 </plugin>
@@ -263,9 +285,9 @@
                     <executions>
                         <execution>
                             <id>attach-sources</id>
-                            <phase>verify</phase>
+                            <phase>package</phase>
                             <goals>
-                                <goal>jar</goal>
+                                <goal>jar-no-fork</goal>
                             </goals>
                         </execution>
                     </executions>
@@ -363,13 +385,6 @@
                             </configuration>
                         </execution>
                     </executions>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.codehaus.mojo</groupId>
-                            <artifactId>extra-enforcer-rules</artifactId>
-                            <version>1.14.0</version>
-                        </dependency>
-                    </dependencies>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -476,6 +491,12 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
                 <version>${apache-commons-lang3.version}</version>
+                <scope>compile</scope>
+            </dependency>
+            <dependency>
+                <groupId>ru.pukpukov</groupId>
+                <artifactId>AncapCommons</artifactId>
+                <version>${ancap-commons.version}</version>
                 <scope>compile</scope>
             </dependency>
             <dependency>
@@ -646,11 +667,9 @@
             </activation>
             <dependencies>
                 <!-- Libraries -->
-                <dependency> <!-- LOCAL -->
+                <dependency>
                     <groupId>ru.pukpukov</groupId>
                     <artifactId>AncapCommons</artifactId>
-                    <version>${ancap-commons.version}</version>
-                    <scope>compile</scope>
                 </dependency>
             </dependencies>
         </profile>
@@ -691,37 +710,15 @@
         </profile>
         <profile>
             <id>central</id>
-            <properties>
-                <central.flattenMode>resolveCiFriendliesOnly</central.flattenMode>
-                <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
-                <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
-                <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
-                <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-            </properties>
             <build>
-                <pluginManagement>
-                    <plugins>
-                        <plugin>
-                            <groupId>org.apache.maven.plugins</groupId>
-                            <artifactId>maven-source-plugin</artifactId>
-                            <version>${maven-source-plugin.version}</version>
-                            <executions>
-                                <execution>
-                                    <id>attach-sources</id>
-                                    <phase>none</phase>
-                                </execution>
-                                <execution>
-                                    <id>central-attach-sources</id>
-                                    <phase>package</phase>
-                                    <goals>
-                                        <goal>jar-no-fork</goal>
-                                    </goals>
-                                </execution>
-                            </executions>
-                        </plugin>
-                    </plugins>
-                </pluginManagement>
                 <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <configuration>
+                            <skipSource>${central.skip}</skipSource>
+                        </configuration>
+                    </plugin>
                     <plugin>
                         <groupId>org.codehaus.mojo</groupId>
                         <artifactId>flatten-maven-plugin</artifactId>
@@ -746,6 +743,7 @@
                         <configuration>
                             <doclint>none</doclint>
                             <quiet>true</quiet>
+                            <skip>${central.skip}</skip>
                         </configuration>
                         <executions>
                             <execution>
@@ -762,6 +760,7 @@
                         <artifactId>maven-gpg-plugin</artifactId>
                         <version>${maven-gpg-plugin.version}</version>
                         <configuration>
+                            <skip>${central.skip}</skip>
                             <gpgArguments>
                                 <arg>--pinentry-mode</arg>
                                 <arg>loopback</arg>
@@ -784,7 +783,9 @@
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>
-                            <autoPublish>true</autoPublish>
+                            <autoPublish>${central.autoPublish}</autoPublish>
+                            <waitUntil>${central.waitUntil}</waitUntil>
+                            <skipPublishing>${central.skip}</skipPublishing>
                         </configuration>
                     </plugin>
                 </plugins>
